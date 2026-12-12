@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#06131b"/>
+      <stop offset=".58" stop-color="#071a24"/>
+      <stop offset="1" stop-color="#09272d"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#369d8f" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#369d8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hero" x1="0" x2="1">
+      <stop stop-color="#75dfca" stop-opacity=".1"/>
+      <stop offset=".52" stop-color="#0c2a34" stop-opacity=".95"/>
+    </linearGradient>
+    <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <style>
+      .sans { font-family: Inter, Arial, sans-serif; }
+      .serif { font-family: Georgia, serif; }
+      .mono { font-family: ui-monospace, Menlo, monospace; }
+      .muted { fill: #91aaa7; }
+      .ink { fill: #eaf9f6; }
+      .aqua { fill: #75dfca; }
+      .line { stroke: #90d7cb; stroke-opacity: .16; }
+    </style>
+  </defs>
+  <rect width="1440" height="960" fill="url(#background)"/>
+  <ellipse cx="1150" cy="100" rx="400" ry="300" fill="url(#glow)"/>
+
+  <text x="160" y="93" class="sans aqua" font-size="13" font-weight="800" letter-spacing="3">EVOLUTION AI OPERATING SYSTEM</text>
+  <text x="160" y="148" class="serif ink" font-size="50">OceanicOS</text>
+  <circle cx="1195" cy="125" r="5" fill="#75dfca"/>
+  <circle cx="1195" cy="125" r="12" fill="#75dfca" opacity=".2" filter="url(#soft-glow)"/>
+  <text x="1215" y="131" class="sans muted" font-size="15">System online</text>
+
+  <rect x="160" y="190" width="1120" height="365" rx="28" fill="url(#hero)" stroke="#90d7cb" stroke-opacity=".16"/>
+  <circle cx="440" cy="372" r="112" fill="none" stroke="#75dfca" stroke-opacity=".07" stroke-width="24"/>
+  <circle cx="440" cy="372" r="106" fill="none" stroke="#75dfca" stroke-opacity=".48"/>
+  <text x="440" y="368" class="serif ink" font-size="74" text-anchor="middle">10⁹</text>
+  <text x="440" y="405" class="sans muted" font-size="13" letter-spacing="2" text-anchor="middle">MIND / WATER</text>
+
+  <text x="1195" y="286" class="serif" fill="#d6bb78" font-size="20" letter-spacing="3" text-anchor="end">10⁹ : 1</text>
+  <text x="1195" y="365" class="serif ink" font-size="64" text-anchor="end">Still surface.</text>
+  <text x="1195" y="430" class="serif ink" font-size="64" text-anchor="end">Infinite depth.</text>
+  <text x="1195" y="476" class="sans muted" font-size="17" text-anchor="end">One sovereign body, one atomic evolution, one lossless state.</text>
+
+  <rect x="160" y="580" width="350" height="270" rx="18" fill="#0c2a34" fill-opacity=".86" stroke="#90d7cb" stroke-opacity=".16"/>
+  <rect x="530" y="580" width="350" height="270" rx="18" fill="#0c2a34" fill-opacity=".86" stroke="#90d7cb" stroke-opacity=".16"/>
+  <rect x="900" y="580" width="380" height="270" rx="18" fill="#0c2a34" fill-opacity=".86" stroke="#90d7cb" stroke-opacity=".16"/>
+
+  <text x="190" y="622" class="sans aqua" font-size="13" font-weight="800" letter-spacing="2">REPOSITORY</text>
+  <text x="190" y="680" class="sans muted" font-size="15">Branch</text>
+  <text x="472" y="680" class="mono ink" font-size="14" text-anchor="end">main</text>
+  <path d="M190 697H480" class="line"/>
+  <text x="190" y="730" class="sans muted" font-size="15">HEAD</text>
+  <text x="472" y="730" class="mono ink" font-size="14" text-anchor="end">f68fa0ee3f9a</text>
+  <path d="M190 747H480" class="line"/>
+  <text x="190" y="780" class="sans muted" font-size="15">Worktree</text>
+  <text x="472" y="780" class="mono ink" font-size="14" text-anchor="end">Evolution pending</text>
+
+  <text x="560" y="622" class="sans aqua" font-size="13" font-weight="800" letter-spacing="2">ENTITY LAW</text>
+  <text x="560" y="690" class="serif ink" font-size="21">10⁹ mind/water : 1</text>
+  <text x="560" y="722" class="serif ink" font-size="21">body/action/evolution</text>
+  <rect x="560" y="765" width="290" height="48" rx="10" fill="#75dfca"/>
+  <text x="705" y="795" class="sans" fill="#09232a" font-size="15" font-weight="800" text-anchor="middle">Execute 1% strike</text>
+
+  <text x="930" y="622" class="sans aqua" font-size="13" font-weight="800" letter-spacing="2">SNAPSHOTS</text>
+  <text x="1245" y="622" class="sans muted" font-size="14" text-anchor="end">2</text>
+  <rect x="930" y="652" width="320" height="42" rx="8" fill="#ffffff" fill-opacity=".025"/>
+  <text x="947" y="678" class="mono muted" font-size="12">2026-12-12T13-45-08-102Z.md</text>
+  <rect x="930" y="704" width="320" height="42" rx="8" fill="#ffffff" fill-opacity=".025"/>
+  <text x="947" y="730" class="mono muted" font-size="12">2026-12-12T13-42-51-363Z.md</text>
+</svg>

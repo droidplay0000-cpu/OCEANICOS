@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071a24">
+    <title>OceanicOS</title>
+    <link rel="stylesheet" href="/app.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">EVOLUTION AI OPERATING SYSTEM</p>
+          <h1>OceanicOS</h1>
+        </div>
+        <div class="status" id="health-status">
+          <span class="pulse"></span>
+          <span>Connecting</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="entity-ring" aria-label="OceanicOS entity ratio">
+          <div class="ring-mark">10<sup>9</sup></div>
+          <span>Mind / Water</span>
+        </div>
+        <div class="hero-copy">
+          <p class="ratio">10⁹ : 1</p>
+          <h2>Still surface.<br>Infinite depth.</h2>
+          <p>One sovereign body, one atomic evolution, one lossless state.</p>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <p class="panel-label">Repository</p>
+          <dl>
+            <div><dt>Branch</dt><dd id="branch">—</dd></div>
+            <div><dt>HEAD</dt><dd id="head">—</dd></div>
+            <div><dt>Worktree</dt><dd id="worktree">—</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel">
+          <p class="panel-label">Entity law</p>
+          <blockquote id="law">10^9 mind/water : 1 body/action/evolution</blockquote>
+          <button id="sync-button" type="button">Execute 1% strike</button>
+        </article>
+
+        <article class="panel snapshots">
+          <div class="panel-heading">
+            <p class="panel-label">Snapshots</p>
+            <span id="snapshot-count">0</span>
+          </div>
+          <div id="snapshot-list" class="snapshot-list">
+            <p class="empty">No snapshots yet</p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
