@@ -6,6 +6,11 @@ const law = document.querySelector("#law");
 const snapshotCount = document.querySelector("#snapshot-count");
 const snapshotList = document.querySelector("#snapshot-list");
 const syncButton = document.querySelector("#sync-button");
+const workspacePicker = document.querySelector("#workspace-picker");
+const removeWorkspaceButton = document.querySelector("#remove-workspace");
+const workspaceForm = document.querySelector("#workspace-form");
+const workspacePath = document.querySelector("#workspace-path");
+const workspaceMessage = document.querySelector("#workspace-message");
 
 async function readJson(url, options) {
   const response = await fetch(url, options);
@@ -28,6 +33,18 @@ function renderSnapshots(snapshots) {
   ).join("");
 }
 
+function renderWorkspaces(workspaces, activeWorkspace) {
+  workspacePicker.replaceChildren();
+  for (const workspace of workspaces) {
+    const option = document.createElement("option");
+    option.value = workspace.id;
+    option.textContent = `${workspace.name} — ${workspace.path}`;
+    workspacePicker.append(option);
+  }
+  workspacePicker.value = activeWorkspace?.id || "";
+  removeWorkspaceButton.disabled = workspaces.length <= 1;
+}
+
 function escapeHtml(value) {
   const element = document.createElement("span");
   element.textContent = value;
@@ -40,6 +57,8 @@ async function refresh() {
     healthStatus.querySelector("span:last-child").textContent =
       health.status === "online" ? "System online" : health.status;
 
+    const workspaceState = await readJson("/api/workspaces");
+    renderWorkspaces(workspaceState.workspaces, workspaceState.activeWorkspace);
     const state = await readJson("/api/state");
     branch.textContent = state.repository.branch;
     head.textContent = state.repository.head.slice(0, 12);
@@ -49,8 +68,59 @@ async function refresh() {
   } catch (error) {
     healthStatus.querySelector("span:last-child").textContent = "Offline";
     snapshotList.innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`;
+    workspaceMessage.textContent = error.message;
   }
 }
+
+workspacePicker.addEventListener("change", async () => {
+  workspaceMessage.textContent = "";
+  try {
+    await readJson("/api/workspaces/active", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: workspacePicker.value }),
+    });
+    await refresh();
+  } catch (error) {
+    workspaceMessage.textContent = error.message;
+  }
+});
+
+removeWorkspaceButton.addEventListener("click", async () => {
+  const workspaceId = workspacePicker.value;
+  if (!workspaceId || !window.confirm("Remove this workspace registration? Repository files will not be deleted.")) {
+    return;
+  }
+
+  workspaceMessage.textContent = "";
+  try {
+    const result = await readJson(`/api/workspaces/${encodeURIComponent(workspaceId)}`, {
+      method: "DELETE",
+    });
+    workspaceMessage.textContent =
+      `Removed ${result.removedWorkspace.name}; repository files were kept.`;
+    await refresh();
+  } catch (error) {
+    workspaceMessage.textContent = error.message;
+  }
+});
+
+workspaceForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  workspaceMessage.textContent = "";
+  try {
+    await readJson("/api/workspaces", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: workspacePath.value.trim() }),
+    });
+    workspacePath.value = "";
+    workspaceMessage.textContent = "Workspace added";
+    await refresh();
+  } catch (error) {
+    workspaceMessage.textContent = error.message;
+  }
+});
 
 syncButton.addEventListener("click", async () => {
   syncButton.disabled = true;

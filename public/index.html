@@ -35,6 +35,15 @@
       <section class="grid">
         <article class="panel">
           <p class="panel-label">Repository</p>
+          <label class="workspace-label" for="workspace-picker">Active workspace</label>
+          <select id="workspace-picker" aria-label="Active workspace"></select>
+          <button id="remove-workspace" class="workspace-remove" type="button">Remove workspace</button>
+          <form id="workspace-form">
+            <label class="visually-hidden" for="workspace-path">Git repository path</label>
+            <input id="workspace-path" name="path" type="text" placeholder="/path/to/git/repository" required>
+            <button type="submit">Add workspace</button>
+          </form>
+          <p id="workspace-message" class="workspace-message" aria-live="polite"></p>
           <dl>
             <div><dt>Branch</dt><dd id="branch">—</dd></div>
             <div><dt>HEAD</dt><dd id="head">—</dd></div>

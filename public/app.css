@@ -155,6 +155,69 @@ h1 {
   background: var(--panel);
 }
 
+.workspace-label {
+  display: block;
+  margin: 18px 0 7px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+#workspace-picker,
+#workspace-path {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--ink);
+  background: #09232a;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+#workspace-form {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+#workspace-form button {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+}
+
+.workspace-remove {
+  margin-top: 8px;
+  border-color: rgba(255, 146, 136, 0.3);
+  color: #ffaaa1;
+  background: transparent;
+  font-size: 0.75rem;
+}
+
+.workspace-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.workspace-message {
+  min-height: 1em;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .snapshots {
   flex: 1.35;
 }
@@ -274,5 +337,13 @@ button:disabled {
 
   .panel {
     min-height: 0;
+  }
+
+  #workspace-form {
+    display: grid;
+  }
+
+  #workspace-form button {
+    width: 100%;
   }
 }

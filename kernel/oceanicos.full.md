@@ -21,6 +21,14 @@ maritime currents. Adopt external tools without surrendering identity.
 4. Implement, verify, and snapshot the result.
 5. Avoid unrelated edits, speculative interfaces, and noise.
 
+## Current platform boundary
+
+The shipped runtime is local-first: Node.js 22.5+, built-in SQLite workspace
+registry, and an unauthenticated loopback-only HTTP service. Preserve host
+package manifests and agent instructions during injection. Do not expose the
+service remotely or imply hosted multi-tenant SaaS, account support, or external
+tool access until those capabilities are explicitly designed and verified.
+
 ## Sync
 
 Run a state handoff only through `protocols/sync.schema.md`. `/sync`,

@@ -9,6 +9,7 @@ const {
   listSnapshots,
   readSnapshot,
 } = require("./oceanic-core");
+const { LocalStore } = require("./local-store");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -29,10 +30,39 @@ function sendJson(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-function createServer(repository = ROOT) {
-  const repo = path.resolve(repository);
+async function readJsonBody(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 8192) {
+      const error = new Error("Request body exceeds 8 KB");
+      error.code = "BODY_TOO_LARGE";
+      throw error;
+    }
+    chunks.push(chunk);
+  }
 
-  return http.createServer((request, response) => {
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    const error = new Error("Request body must be valid JSON");
+    error.code = "INVALID_JSON";
+    throw error;
+  }
+}
+
+function isLoopbackHost(host) {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1";
+}
+
+function createServer(repository = ROOT, options = {}) {
+  const repo = path.resolve(repository);
+  const initialState = inspectRepository(repo);
+  const store = new LocalStore(options.dataDirectory);
+  store.addWorkspace(initialState.repo);
+
+  const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
 
     try {
@@ -41,24 +71,76 @@ function createServer(repository = ROOT) {
         return;
       }
 
+      if (request.method === "GET" && url.pathname === "/api/workspaces") {
+        sendJson(response, 200, {
+          workspaces: store.listWorkspaces(),
+          activeWorkspace: store.getActiveWorkspace(),
+        });
+        return;
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/workspaces") {
+        const body = await readJsonBody(request);
+        if (typeof body.path !== "string" || !body.path.trim() || body.path.length > 4096) {
+          const error = new Error("Workspace path must be a non-empty path under 4096 characters");
+          error.code = "INVALID_WORKSPACE_PATH";
+          throw error;
+        }
+        const workspaceState = inspectRepository(body.path.trim());
+        const workspace = store.addWorkspace(workspaceState.repo);
+        sendJson(response, 201, { workspace });
+        return;
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/workspaces/active") {
+        const body = await readJsonBody(request);
+        if (typeof body.id !== "string") {
+          const error = new Error("Workspace id must be a string");
+          error.code = "INVALID_WORKSPACE_ID";
+          throw error;
+        }
+        sendJson(response, 200, { activeWorkspace: store.activateWorkspace(body.id) });
+        return;
+      }
+
+      if (request.method === "DELETE" && url.pathname.startsWith("/api/workspaces/")) {
+        let id;
+        try {
+          id = decodeURIComponent(url.pathname.slice("/api/workspaces/".length));
+        } catch {
+          sendJson(response, 400, { error: "Invalid workspace id" });
+          return;
+        }
+        if (!id || id.includes("/")) {
+          sendJson(response, 400, { error: "Invalid workspace id" });
+          return;
+        }
+        sendJson(response, 200, store.removeWorkspace(id));
+        return;
+      }
+
+      const activeWorkspace = store.getActiveWorkspace();
+      if (!activeWorkspace) throw new Error("No active workspace is registered");
+      const activeRepo = activeWorkspace.path;
+
       if (request.method === "GET" && url.pathname === "/api/state") {
         sendJson(response, 200, {
           entity: "OceanicOS",
           law: "10^9 mind/water : 1 body/action/evolution",
-          repository: inspectRepository(repo),
-          snapshots: listSnapshots(repo),
+          repository: inspectRepository(activeRepo),
+          snapshots: listSnapshots(activeRepo),
         });
         return;
       }
 
       if (request.method === "POST" && url.pathname === "/api/sync") {
-        const snapshot = createSnapshot(repo);
+        const snapshot = createSnapshot(activeRepo);
         sendJson(response, 201, snapshot);
         return;
       }
 
       if (request.method === "GET" && url.pathname === "/api/snapshots") {
-        sendJson(response, 200, { snapshots: listSnapshots(repo) });
+        sendJson(response, 200, { snapshots: listSnapshots(activeRepo) });
         return;
       }
 
@@ -70,7 +152,7 @@ function createServer(repository = ROOT) {
           sendJson(response, 400, { error: "Invalid snapshot name" });
           return;
         }
-        const contents = readSnapshot(repo, fileName);
+        const contents = readSnapshot(activeRepo, fileName);
         const downloadName = fileName.replace(/[^A-Za-z0-9._-]/g, "_");
         response.writeHead(200, {
           "Content-Type": "text/markdown; charset=utf-8",
@@ -108,18 +190,34 @@ function createServer(repository = ROOT) {
         ? 409
         : error.code === "SNAPSHOT_NOT_FOUND"
           ? 404
+          : error.code === "WORKSPACE_NOT_FOUND"
+            ? 404
+            : error.code === "LAST_WORKSPACE"
+              ? 409
+            : error.code === "BODY_TOO_LARGE"
+              ? 413
+              : ["INVALID_JSON", "INVALID_WORKSPACE_PATH", "INVALID_WORKSPACE_ID"].includes(error.code)
+                ? 400
           : 500;
       sendJson(response, status, { error: error.message });
     }
   });
+  server.on("close", () => store.close());
+  return server;
 }
 
 if (require.main === module) {
   const port = Number.parseInt(process.env.PORT || "8080", 10);
   const host = process.env.HOST || "127.0.0.1";
-  createServer().listen(port, host, () => {
-    console.log(`OceanicOS listening at http://${host}:${port}`);
-  });
+  if (!isLoopbackHost(host)) {
+    console.error("OceanicOS local-first mode only listens on localhost, 127.0.0.1, or ::1.");
+    process.exitCode = 1;
+  } else {
+    const displayHost = host.includes(":") ? `[${host}]` : host;
+    createServer().listen(port, host, () => {
+      console.log(`OceanicOS listening at http://${displayHost}:${port}`);
+    });
+  }
 }
 
-module.exports = { createServer };
+module.exports = { createServer, isLoopbackHost };
